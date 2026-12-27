@@ -1,0 +1,34 @@
+{
+  "name": "riz-digital-printing",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "npm run build && npm start",
+    "test": "node --test tests/api.test.js",
+    "test:browser": "node tests/browser.js",
+    "test:vercel": "node --test tests/vercel.test.js && node tests/browser.js --postgres",
+    "test:all": "npm run build && npm test && npm run test:browser && npm run test:vercel"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
+    "express": "^5.3.0",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.96.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,317 @@
+.rz-receipt {
+  box-sizing: border-box;
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  padding: 0;
+  width: min(690px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  border-radius: 24px;
+  border: 1px solid #ffffff55;
+  color-scheme: light;
+  background: #130f24ba;
+  backdrop-filter: blur(25px);
+  box-shadow:
+    0 16px 80px #0009,
+    inset 0 1px 0 #fff2;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.rz-receipt::backdrop {
+  background: #060313bf;
+  backdrop-filter: blur(10px);
+}
+.rz-receipt-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  position: sticky;
+  top: 0;
+  background: linear-gradient(110deg, #102331, #231335 62%, #31172e);
+}
+.rz-receipt-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff10;
+  border: 1px solid #ffffff4a;
+  border-radius: 24px;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 0 16px;
+  font-weight: 650;
+  cursor: pointer;
+  color: white;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.rz-receipt-tools button:nth-child(2) {
+  color: #95ffff;
+  border-color: #37fff580;
+}
+.rz-receipt-tools button:last-child {
+  width: 44px;
+  padding: 0;
+  margin-left: auto;
+}
+.rz-receipt-tools svg {
+  width: 17px;
+  height: 17px;
+}
+.rz-receipt-tools button:hover {
+  background: #ffffff24;
+  transform: translateY(-1px);
+}
+.rz-receipt-tools button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.rz-receipt-tools button:focus-visible {
+  outline: 2px solid #65f8ff;
+  outline-offset: 3px;
+}
+.rz-receipt-error {
+  background: #4f1430;
+  color: white;
+  padding: 10px 18px;
+  font-size: 14px;
+}
+.rz-paper {
+  background: linear-gradient(90deg, #15dfef, #8e58e9, #fb1f87) left top / 100% 4px no-repeat white;
+  padding: clamp(20px, 5vw, 40px);
+  color: #171624;
+  font-family: 'Inter Variable', Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  --receipt-muted: #515265;
+}
+.rz-brand {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 2px solid;
+  font-size: 13px;
+}
+.rz-brand img {
+  width: 66px;
+  height: auto;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.rz-brand strong,
+.rz-brand b {
+  display: block;
+}
+.rz-brand strong {
+  font:
+    800 20px/1.35 'Plus Jakarta Sans Variable',
+    sans-serif;
+  letter-spacing: -0.5px;
+}
+.rz-brand b {
+  margin: 2px 0 4px;
+}
+.rz-brand div > div {
+  color: var(--receipt-muted);
+}
+.rz-ref,
+.rz-parties {
+  display: flex;
+  padding: 21px 0;
+  gap: 20px;
+}
+.rz-ref {
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #bdbbc6;
+}
+.rz-ref h2,
+.rz-parties h3,
+.rz-paper thead th {
+  color: var(--receipt-muted);
+  font:
+    750 12px/1.4 'Inter Variable',
+    sans-serif;
+  margin: 0 0 6px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.rz-ref strong {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.rz-ref span {
+  border-radius: 99px;
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid;
+}
+.rz-ref span[data-status='Pending'] {
+  color: #875305;
+  background: #fff6d7;
+}
+.rz-ref span[data-status='Confirmed'] {
+  color: #076242;
+  background: #d9fce8;
+}
+.rz-ref span[data-status='Cancelled'] {
+  color: #a50e3e;
+  background: #ffe6eb;
+}
+.rz-ref span[data-status='Completed'] {
+  color: #075980;
+  background: #e3f6ff;
+}
+.rz-parties > div {
+  flex: 1;
+  min-width: 0;
+}
+.rz-parties h3 + div {
+  font-weight: 700;
+}
+.rz-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  color: inherit;
+  font-size: inherit;
+}
+.rz-paper th,
+.rz-paper td {
+  padding: 12px 0;
+  border-bottom: 1px solid #bdbbc6;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 450;
+}
+.rz-paper th:first-child {
+  padding-right: 12px;
+}
+.rz-paper th:last-child,
+.rz-paper td {
+  text-align: right;
+}
+.rz-paper thead th {
+  border-bottom: 2px solid #171624;
+}
+.rz-paper tbody tr:last-child > * {
+  border-bottom: 2px solid;
+  font-size: 17px;
+  font-weight: 750;
+}
+.rz-terms {
+  margin-top: 18px;
+  color: var(--receipt-muted);
+  font-size: 13px;
+}
+.rz-signature {
+  width: min(100%, 200px);
+  margin: 60px 0 0 auto;
+  text-align: center;
+  font-weight: 700;
+  padding: 6px 0;
+  border-top: 1px solid;
+}
+@media screen {
+  html:has(.rz-receipt[open]) {
+    overflow: hidden;
+  }
+}
+@media screen and (max-width: 540px) {
+  .rz-receipt-tools {
+    gap: 6px;
+    padding: 10px;
+  }
+  .rz-receipt-tools button {
+    font-size: 13px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .rz-brand {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .rz-brand img {
+    width: 46px;
+  }
+  .rz-brand strong {
+    font-size: 17px;
+  }
+  .rz-ref {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rz-ref strong {
+    font-size: 18px;
+  }
+  .rz-ref span {
+    padding: 4px 9px;
+  }
+  .rz-parties {
+    flex-direction: column;
+  }
+  .rz-paper th:first-child {
+    width: 54%;
+  }
+  .rz-paper tbody tr:last-child > * {
+    font-size: 15px;
+  }
+}
+@media print {
+  @page {
+    margin: 13mm;
+  }
+  html:has(.rz-receipt[open]),
+  body:has(.rz-receipt[open]),
+  .rz-receipt[open] {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: white !important;
+    backdrop-filter: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  body:has(.rz-receipt[open]) > :not(.rz-receipt[open]),
+  .rz-receipt-tools,
+  .rz-receipt-error {
+    display: none !important;
+  }
+  .rz-receipt::backdrop {
+    background: none;
+    backdrop-filter: none;
+  }
+  .rz-paper,
+  .rz-paper * {
+    color: black !important;
+    background: white !important;
+    border-color: black !important;
+  }
+  .rz-paper {
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+  .rz-paper th,
+  .rz-paper td {
+    padding-block: 9px;
+  }
+}

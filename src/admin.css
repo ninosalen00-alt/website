@@ -1,0 +1,220 @@
+.dashboard-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.dashboard-header p {
+  grid-column: 1/-1;
+  font-size: 14px;
+}
+.dashboard-header .button {
+  color: var(--cyan);
+}
+.dashboard .counts button {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.dashboard .counts b {
+  grid-column: 1/-1;
+  font-size: 34px;
+}
+.dashboard .counts button[aria-pressed='true'] {
+  background: linear-gradient(125deg, #37607780, #3a3056ba);
+}
+.dashboard-overview {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: var(--gap);
+}
+.dashboard-pane {
+  padding: 24px;
+  min-width: 0;
+}
+.dashboard h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.dashboard-pane h2,
+.dashboard-reviews h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.dashboard-pane h2 svg,
+.dashboard-feed button > svg {
+  color: var(--cyan);
+}
+.dashboard-alerts h2 svg {
+  color: var(--gold);
+}
+.dashboard-pane h2 span,
+.dashboard-reviews h2 span {
+  font: 600 14px var(--body);
+  color: var(--cyan);
+  background: #1ac4c41e;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.dashboard-pane > p {
+  font-size: 15px;
+  padding: 24px 0 8px;
+}
+.dashboard-feed {
+  margin-top: 14px;
+  max-height: 248px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.dashboard-feed button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 4px;
+  text-align: left;
+  border-top: var(--hair);
+}
+.dashboard-feed button:hover,
+.dashboard-feed button:focus-visible {
+  background: #ffffff0c;
+  outline-offset: -3px;
+}
+.dashboard-details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.dashboard-details strong {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dashboard-feed time {
+  background: #a185ff1f;
+  color: #d0bffb;
+  min-width: 46px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  text-align: center;
+  display: grid;
+  font-size: 11px;
+  padding: 6px;
+  font-weight: 650;
+}
+.dashboard-feed time strong {
+  font: 800 18px var(--heading);
+  color: #fff;
+}
+.dashboard-state {
+  font-size: 13px;
+  font-weight: 600;
+}
+.dashboard-read {
+  color: var(--cyan);
+  padding-top: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.dashboard-read svg {
+  margin-right: 6px;
+}
+.dashboard-reviews {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 38px 0 20px;
+}
+.dashboard-reviews .filters {
+  flex: 1;
+  max-width: 630px;
+  margin: 0;
+}
+.dashboard-reviews select {
+  width: 160px;
+}
+.dashboard #booking-reviews:focus {
+  outline: 0;
+}
+.dashboard .booking-card:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+.dashboard .empty p {
+  margin: 16px 0;
+}
+@media (max-width: 880px) {
+  .dashboard-overview {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-reviews {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .dashboard-reviews .filters {
+    max-width: none;
+  }
+  .dashboard-reviews select {
+    width: 100%;
+  }
+  .dashboard .counts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dashboard .counts .Total {
+    grid-column: 1/-1;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+  }
+  .dashboard .counts .Total b {
+    grid-column: 3;
+  }
+}
+@media (max-width: 630px) {
+  .dashboard h1 {
+    font-size: clamp(21px, 5.8vw, 30px);
+  }
+  .dashboard .dashboard-header .button {
+    padding: 0 13px;
+    gap: 6px;
+  }
+  .dashboard-header p {
+    font-size: 13px;
+  }
+  .dashboard .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard .counts button {
+    padding: 14px 16px;
+  }
+  .dashboard .counts button span {
+    font-size: 14px;
+  }
+  .dashboard .counts b {
+    font-size: 26px;
+  }
+  .dashboard-pane {
+    padding: 18px;
+  }
+  .dashboard-pane h2 {
+    font-size: 19px;
+  }
+  .dashboard-feed button {
+    gap: 9px;
+  }
+  .dashboard-feed time {
+    min-width: 40px;
+  }
+  .dashboard-details {
+    font-size: 14px;
+  }
+  .dashboard-state {
+    font-size: 12px;
+  }
+  .dashboard-feed button > svg {
+    display: none;
+  }
+  .dashboard .booking-info h2 {
+    font-size: 20px;
+  }
+}
