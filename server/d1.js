@@ -10,10 +10,15 @@ export function openD1({ account, database, token, request = fetch }) {
     encodeURIComponent(account || '') + '/d1/database/' + encodeURIComponent(database || '') + '/query'
 
   async function send(sql, params) {
+    // The D1 HTTP query endpoint documents params as strings. Preserve SQL NULL
+    // without putting any caller-supplied text into the statement.
+    let index = 0
+    const boundSql = sql.replace(/\?/g, () => params[index++] === null ? 'NULL' : '?')
+    const boundParams = params.filter(value => value !== null).map(String)
     const response = await request(endpoint, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sql, params }),
+      body: JSON.stringify({ sql: boundSql, params: boundParams }),
       signal: AbortSignal.timeout(15000),
     })
     const body = await response.json().catch(() => null)

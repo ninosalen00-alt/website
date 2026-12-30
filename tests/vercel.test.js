@@ -37,6 +37,8 @@ test('D1 REST adapter supports accounts and bookings across workers using a loca
       assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/test-account/d1/database/test-db/query')
       assert.equal(init.headers.Authorization, 'Bearer test-only')
       const { sql, params } = JSON.parse(init.body)
+      assert.ok(params.every(value => typeof value === 'string'))
+      assert.doesNotMatch(sql, /\bRETURNING\b/i)
       const results = sqlite.prepare(sql).all(...params)
       const meta = sqlite.prepare('SELECT changes() AS changes').get()
       return Response.json({ success: true, result: [{ success: true, results, meta }] })

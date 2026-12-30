@@ -37,7 +37,8 @@ export function requireAdmin(req, res, next) {
 
 export function createAuth(db, pin, closeStreams) {
   const insertUser = db.prepare(`INSERT INTO users (username, "fullName", phone, salt, "passwordHash")
-    VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id`)
+    VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
+  const userIdByName = db.prepare('SELECT id FROM users WHERE username = ?')
   const credentials = db.prepare(
     'SELECT id, salt, "passwordHash" FROM users WHERE lower(username) = lower(?)',
   )
@@ -53,14 +54,14 @@ export function createAuth(db, pin, closeStreams) {
     ON CONFLICT (scope) DO UPDATE SET
       attempts = CASE WHEN limits."expiresAt" <= $now THEN 1 ELSE limits.attempts + 1 END,
       "expiresAt" = CASE WHEN limits."expiresAt" <= $now THEN $end ELSE limits."expiresAt" END
-    RETURNING attempts`)
+    WHERE limits."expiresAt" <= $now OR limits.attempts < $maximum`)
   const clear = db.prepare('DELETE FROM limits WHERE scope = ?')
   const pruneSessions = db.prepare('DELETE FROM sessions WHERE "expiresAt" <= ?')
   const pruneLimits = db.prepare('DELETE FROM limits WHERE "expiresAt" <= ?')
 
   async function limit(scope, maximum, minutes) {
     const now = Date.now()
-    if ((await countAttempt.get({ scope, now, end: now + minutes * 60_000 })).attempts > maximum) {
+    if (!(await countAttempt.run({ scope, maximum, now, end: now + minutes * 60_000 })).changes) {
       throw new RequestError(429, 'Too many attempts. Please wait a few minutes and try again.')
     }
   }
@@ -126,8 +127,9 @@ export function createAuth(db, pin, closeStreams) {
       await limit(`signup:${req.visitorIp}`, 20, 10)
       const salt = randomBytes(16)
       const hash = await hashPassword(password, salt)
-      const record = await insertUser.get(username, fullName, phone, salt, hash)
-      if (!record) throw new RequestError(409, 'That username is already taken.')
+      const inserted = await insertUser.run(username, fullName, phone, salt, hash)
+      if (!inserted.changes) throw new RequestError(409, 'That username is already taken.')
+      const record = await userIdByName.get(username)
       await issue(req, res, 'client', record.id)
     },
     async signin(req, res) {
