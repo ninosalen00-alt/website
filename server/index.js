@@ -1,3 +1,4 @@
+import { attachPhotos } from "./photos.js"
 import { createServer as createHttpServer } from 'node:http'
 import { resolve } from 'node:path'
 import express from 'express'
@@ -14,6 +15,7 @@ function secureHeaders(req, res, next) {
   res.set({
     'Content-Security-Policy': [
       "default-src 'self'",
+      "connect-src 'self' https://*.r2.cloudflarestorage.com",
       "base-uri 'self'",
       "form-action 'self'",
       "object-src 'none'",
@@ -121,6 +123,7 @@ export function createApp({
     next()
   })
   app.use('/api', protectMutations, express.json({ limit: '24kb' }), auth.identify)
+  attachPhotos(app, db)
   app.get('/api/session', (req, res) => res.json(sessionState(req)))
   app.post('/api/signup', auth.signup)
   app.post('/api/signin', auth.signin)

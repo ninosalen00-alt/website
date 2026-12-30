@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { services, eventTypes, today, packages, peso } from '../shared/catalog.js'
 import { Prices, Logo, Notice } from './ui.jsx'
+import { ImagePicker, uploadPhotos } from './Photos.jsx'
+import { includesSintra } from '../shared/catalog.js'
 import { api } from './api.js'
 
 function PhoneField({ value }) {
@@ -124,6 +126,9 @@ function packageLabel(pkg) {
 }
 
 export function BookingForm({ user, refresh }) {
+  const [files,setFiles] = useState([])
+  const [progress,setProgress] = useState('')
+  const [savedRef,setSavedRef] = useState('')
   const [params] = useSearchParams()
   const [service, setService] = useState(params.get('service') === 'printing' ? services[1] : services[0])
   const [pkgId, setPkgId] = useState(
@@ -145,8 +150,16 @@ export function BookingForm({ user, refresh }) {
     setBusy(true)
     setError('')
     try {
-      const { booking } = await api('bookings', values)
-      navigate('/my-bookings', { state: { created: booking.reference }, replace: true })
+      let reference = savedRef
+      if (!reference) {
+        const { booking } = await api('bookings', values)
+        reference = booking.reference
+        setSavedRef(reference)
+      }
+      if (includesSintra(pkg?.id)) {
+        await uploadPhotos(reference, files, setProgress, f=>setFiles(prev=>prev.filter(item=>item!==f)))
+      }
+      navigate('/my-bookings', { state: { created: reference }, replace: true })
     } catch (e) {
       if (e.status === 401) refresh()
       setError(e.message)
@@ -157,7 +170,7 @@ export function BookingForm({ user, refresh }) {
     <div className="page wrap">
       <h1>Book Now</h1>
       <form className="booking-layout" onSubmit={submit}>
-        <div className="form-stack">
+        <fieldset disabled={busy || Boolean(savedRef)} className="form-stack" style={{border:0,padding:0,margin:0,minWidth:0}}>
           <div className="glass panel form-stack">
             <h2>
               <ListChecks />
@@ -274,8 +287,10 @@ export function BookingForm({ user, refresh }) {
               <textarea rows={4} name="notes" maxLength={1000} />
             </label>
           </div>
-        </div>
+        </fieldset>
         <aside className="glass panel form-stack summary">
+          {includesSintra(pkg?.id) && <ImagePicker files={files} setFiles={setFiles} disabled={busy}/>}
+          {savedRef && <p role="status">Booking saved · {savedRef}. {busy ? progress : <Link to="/my-bookings">Continue to My Bookings</Link>}</p>}
           <h2>
             <ReceiptText />
             Booking summary
@@ -303,7 +318,7 @@ export function BookingForm({ user, refresh }) {
             </div>
           )}
           <button type="submit" disabled={busy} className="button primary">
-            {busy ? 'Submitting…' : 'Submit Booking'}
+            {busy ? 'Submitting…' : savedRef ? 'Continue with saved booking' : 'Submit Booking'}
             <Send />
           </button>
         </aside>

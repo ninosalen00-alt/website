@@ -242,6 +242,7 @@ async function book(page) {
   const summary = page.locator('.summary')
   for (const item of packages) {
     await pkg.selectOption(String(item.id))
+    assert.equal(await page.locator('input[type=file][multiple]').count(),1)
     await text(summary, peso(item.price))
     if (item.magneticPrice) {
       await page.locator('[name=option][value=Magnetic]').check()
@@ -251,6 +252,7 @@ async function book(page) {
   await field(page, 'service').selectOption('Digital Printing')
   await text(summary, 'To be confirmed')
   assert.equal(await pkg.count(), 0)
+  assert.equal(await page.locator('input[type=file]').count(),0)
   await field(page, 'service').selectOption('360 Photo & Video Booth')
   await pkg.selectOption('3')
   await page.locator('[name=option][value=Magnetic]').check()
@@ -268,8 +270,27 @@ async function book(page) {
   await field(page, 'notes').fill('Test instructions')
   assert.equal(await field(page, 'phone').inputValue(), '09000000000')
   await checkWidth(page, 'Book Now')
+  // Exercise the multipart UI without contacting an external bucket.
+  const selected = [{name:'small.png',mimeType:'image/png',buffer:Buffer.alloc(32)},
+    {name:'large.png',mimeType:'image/png',buffer:Buffer.alloc(9*1024*1024)}]
+  await page.locator('input[type=file]').setInputFiles(selected)
+  const bytes = []
+  let finished = 0
+  await page.route('**/api/photos/*/*', route => {
+    const action = new URL(route.request().url()).pathname.split('/').pop()
+    const json = action === 'part' ? {url:baseURL+'/test-photo-part'} :
+      action === 'start' ? {id:'test',uploadId:'test'} : {ok:true}
+    if(action === 'finish') finished++
+    return route.fulfill({json})
+  })
+  await page.route('**/test-photo-part', route => {
+    bytes.push(route.request().postDataBuffer().length)
+    return route.fulfill({status:200,body:''})
+  })
   await submit(page)
   await page.waitForURL('**/my-bookings')
+  assert.deepEqual(bytes,[32,8*1024*1024,1024*1024])
+  assert.equal(finished,2)
   const { bookings } = await get(page, 'bookings')
   assert.equal(bookings.length, 1)
   const result = bookings[0]

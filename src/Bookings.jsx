@@ -15,6 +15,8 @@ import {
   MessageCircle,
 } from 'lucide-react'
 import { business, priceNote, peso, statuses } from '../shared/catalog.js'
+import { BookingPhotos } from './Photos.jsx'
+import { includesSintra } from '../shared/catalog.js'
 import { api } from './api.js'
 import { BookButton, Prices } from './ui.jsx'
 import Receipt from './Receipt.jsx'
@@ -266,6 +268,7 @@ export function BookingCard({ booking: b, admin = false, reload }) {
           <span className={'status ' + b.status}>{b.status}</span>
         </div>
         <h2>{item(b)}</h2>
+        {includesSintra(b.packageId) && <BookingPhotos reference={b.reference} admin={admin}/>}
         {b.service === 'Both' && <p>+ Digital Printing</p>}
         {!admin && <Tracker status={b.status} />}
         {admin && (

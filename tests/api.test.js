@@ -230,3 +230,42 @@ test('admin authorization ends after eight hours, independently of a client sess
   assert.equal(expired.user.username, 'timer')
   await user.get('/admin/bookings', 401)
 })
+
+test('sintra photo routes scope private multipart uploads and downloads to the booking', async t => {
+  const {S3Client} = await import('@aws-sdk/client-s3')
+  const {visitor,pin} = await fixture(t)
+  for (const [k,v] of Object.entries({R2_BUCKET:'test',R2_ACCESS_KEY_ID:'fixture',R2_SECRET_ACCESS_KEY:'fixture',CLOUDFLARE_ACCOUNT_ID:'fixture'})) {
+    const old=process.env[k]; process.env[k]=v
+    t.after(()=>{if(old === undefined) delete process.env[k]; else process.env[k]=old})
+  }
+  const objects=new Set()
+  t.mock.method(S3Client.prototype,'send',async cmd=>{
+    const {Key,Prefix}=cmd.input
+    switch(cmd.constructor.name) {
+      case 'CreateMultipartUploadCommand': return {UploadId:'sample'}
+      case 'ListPartsCommand': return {Parts:[{ETag:'123',PartNumber:1}]}
+      case 'CompleteMultipartUploadCommand': objects.add(Key); return {}
+      case 'GetObjectCommand': return {Body:{transformToByteArray:async()=>Buffer.from('89504e470d0a1a0a','hex')}}
+      case 'PutObjectCommand': objects.add(Key); return {}
+      case 'ListObjectsV2Command': return {Contents:[...objects].filter(k=>k.startsWith(Prefix)).map(Key=>({Key}))}
+      case 'HeadObjectCommand': assert.ok(objects.has(Key)); return {}
+      default: assert.fail(cmd.constructor.name)
+    }
+  })
+  const client=visitor(),other=visitor(),owner=visitor()
+  await client.post('/signup',account('photos'))
+  await other.post('/signup',account('otherphotos'))
+  await owner.post('/admin/unlock',{pin})
+  const {booking}=await client.post('/bookings',example(),201)
+  const base='/photos/'+booking.reference+'/'
+  await visitor().post(base+'list',{},401)
+  await other.post(base+'start',{name:'a.png'},404)
+  const handle=await client.post(base+'start',{name:'a.png'})
+  const {url}=await client.post(base+'part',{...handle,part:1})
+  assert.ok(url.includes('X-Amz-Signature='))
+  await client.post(base+'finish',handle)
+  assert.deepEqual((await owner.post(base+'list',{})).files,[handle.id])
+  await other.post(base+'download',{id:handle.id},404)
+  assert.ok((await owner.post(base+'download',{id:handle.id})).url.includes('X-Amz-Signature='))
+  await client.post(base+'start',{name:'x.html'},400)
+})

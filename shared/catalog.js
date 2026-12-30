@@ -139,3 +139,6 @@ export const packages = [
     ],
   },
 ]
+
+export const includesSintra = (id) =>
+  packages.find(pkg => pkg.id === id)?.freebies.some(item => /sintra/i.test(item)) ?? false
