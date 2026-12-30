@@ -9,7 +9,13 @@ Use the whole extracted folder. The project root is the directory containing `pa
 3. Use the **Vite** preset with **Node.js 24.x**. The included configuration builds with `npm run build`, serves `dist`, and maps API and private page requests to `api/handler.js`. The install command can be `npm ci`.
 4. If the project already exists in Vercel, use its **Settings → Environment Variables** before deploying the updated source. You can also deploy the extracted directory using the Vercel CLI from an authenticated account.
 
-## 2. Connect PostgreSQL and set the owner PIN
+## 2. Connect your existing Cloudflare D1 database
+1. Open the existing D1 database in Cloudflare and run the SQL from `docs/d1-schema.sql` in its Console. If the console only accepts one statement at a time, run each full statement separately. It creates tables prefixed with `riz_`.
+2. Create a Cloudflare API token with Account → D1 → Edit permission scoped to the account that owns your database.
+3. In the Vercel project, open Settings → Environment Variables. For Production, set `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN` and `ADMIN_PIN`. Save tokens and PINs only in the server settings.
+4. Deploy this updated source to Production. Test signup, sign-in, booking and admin review. D1 is selected when any D1 setting is present. Existing PostgreSQL data requires a separate migration if switching an active site.
+
+### PostgreSQL option
 
 | Server variable | Required value |
 | --- | --- |

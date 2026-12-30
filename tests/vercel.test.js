@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomInt, randomBytes } from 'node:crypto'
@@ -26,11 +28,32 @@ test('serverless mode refuses ephemeral storage without PostgreSQL', async (t) =
   assert.equal((await fetch(server.url + '/api/session')).status, 503)
 })
 
+test('D1 REST adapter supports accounts and bookings across workers using a local SQLite fixture', async (t) => {
+  const sqlite = new DatabaseSync(':memory:')
+  sqlite.exec(readFileSync(new URL('../docs/d1-schema.sql', import.meta.url), 'utf8'))
+  const d1 = {
+    account: 'test-account', database: 'test-db', token: 'test-only',
+    async request(url, init) {
+      assert.equal(url, 'https://api.cloudflare.com/client/v4/accounts/test-account/d1/database/test-db/query')
+      assert.equal(init.headers.Authorization, 'Bearer test-only')
+      const { sql, params } = JSON.parse(init.body)
+      const results = sqlite.prepare(sql).all(...params)
+      const meta = sqlite.prepare('SELECT changes() AS changes').get()
+      return Response.json({ success: true, result: [{ success: true, results, meta }] })
+    },
+  }
+  await verifySharedBookings(t, { d1 }, () => sqlite.close())
+})
+
 test('separate workers share durable accounts, owner sessions, bookings, alerts and locks', async (t) => {
   const { databaseUrl, stop } = await testDatabase()
+  await verifySharedBookings(t, { databaseUrl }, stop)
+})
+
+async function verifySharedBookings(t, options, stop) {
   const pin = String(randomInt(1_000_000)).padStart(6, '0')
-  const first = await start({ databaseUrl, pin })
-  const second = await start({ databaseUrl, pin })
+  const first = await start({ ...options, pin })
+  const second = await start({ ...options, pin })
   t.after(async () => {
     await first.stop()
     await second.stop()
@@ -101,4 +124,4 @@ test('separate workers share durable accounts, owner sessions, bookings, alerts 
   await client(second, 'bookings', undefined, 401)
   await client(second, 'signin', { username: 'PG_CLIENT', password: profile.password })
   assert.equal((await client(first, 'bookings')).bookings[0].reference, booking.reference)
-})
+}

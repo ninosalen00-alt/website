@@ -1,6 +1,7 @@
 import { createServer as createHttpServer } from 'node:http'
 import { resolve } from 'node:path'
 import express from 'express'
+import { openD1 } from './d1.js'
 import { openPostgres } from './postgres.js'
 import { createAuth, requireAdmin, requireClient, sessionState } from './auth.js'
 import { bookingStore, openDatabase } from './store.js'
@@ -45,10 +46,13 @@ function protectMutations(req, res, next) {
 export function createApp({
   serverless = false,
   databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL,
+  d1 = { account: process.env.CLOUDFLARE_ACCOUNT_ID, database: process.env.D1_DATABASE_ID, token: process.env.CLOUDFLARE_API_TOKEN },
   dbPath = process.env.DB_PATH || resolve(project, 'data/riz.sqlite'),
   pin = process.env.ADMIN_PIN,
 } = {}) {
-  const db = serverless ? openPostgres(databaseUrl) : openDatabase(dbPath)
+  const db = serverless && (d1.account || d1.database || d1.token)
+    ? openD1(d1)
+    : serverless ? openPostgres(databaseUrl) : openDatabase(dbPath)
   const bookings = bookingStore(db)
   const app = express()
 
