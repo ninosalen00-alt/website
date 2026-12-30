@@ -321,3 +321,8 @@
 .contract-sign { display:flex; gap:8%; margin-top:3em; break-inside:avoid; }
 .contract-sign span { flex:1; border-top:1px solid; padding-top:.5em; }
 .rz-receipt:has(.contract) .rz-receipt-tools button:last-child { width:auto; padding-inline:14px; }
+.original-form { display:block;width:100%;height:auto; }
+.template-dialog .rz-receipt-tools button:last-child {width:auto;padding-inline:12px}
+@media print {
+  .original-form {width:100%;height:auto;max-height:250mm;break-inside:avoid;print-color-adjust:exact}
+}
