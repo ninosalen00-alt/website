@@ -3,6 +3,9 @@ import { RequestError } from './validation.js'
 // These statements come exclusively from auth.js and store.js.
 // Namespace tables so the booking site can share an existing D1 database.
 export function openD1({ account, database, token, request = fetch }) {
+  account = account?.trim()
+  database = database?.trim()
+  token = token?.trim()
   const endpoint = 'https://api.cloudflare.com/client/v4/accounts/' +
     encodeURIComponent(account || '') + '/d1/database/' + encodeURIComponent(database || '') + '/query'
 
@@ -23,11 +26,22 @@ export function openD1({ account, database, token, request = fetch }) {
         body: JSON.stringify({ sql, params }),
         signal: AbortSignal.timeout(15000),
       })
-      const body = await response.json()
-      if (!response.ok || !body.success || !body.result?.[0]?.success) {
-        throw new RequestError(503, 'D1 query failed. Check database settings, token permissions and schema.')
-      }
-      return body.result[0]
+      const body = await response.json().catch(() => null)
+      const result = body?.result?.[0]
+      if (response.ok && body?.success && result && result.success !== false &&
+          Array.isArray(result.results) && result.meta) return result
+
+      const issue = body?.errors?.[0]
+      const message = String(issue?.message || result?.error || '')
+      const code = Number.isSafeInteger(issue?.code) ? issue.code : 'unknown'
+      let reason = 'query or response format'
+      if ([401, 403].includes(response.status) || /authenticat|permission|access denied/i.test(message)) reason = 'token or account access'
+      else if (response.status === 404 || /database.*not found|could not route/i.test(message)) reason = 'account or database ID'
+      else if (/no such table|no such column|has no column/i.test(message)) reason = 'missing table or column'
+      else if (response.status === 429) reason = 'rate limit'
+      // Log only diagnostic metadata. D1 error text may contain query values.
+      console.error('RIZ_D1', { status: response.status, code, reason, ray: response.headers.get('cf-ray') })
+      throw new RequestError(503, 'D1 query failed. Check the RIZ_D1 entry in Vercel runtime logs.')
     }
 
     return {
