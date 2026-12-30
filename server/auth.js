@@ -49,19 +49,21 @@ export function createAuth(db, pin, closeStreams) {
   const findSession = db.prepare(`
     SELECT s.*, u.username, u."fullName", u.phone FROM sessions s LEFT JOIN users u ON u.id = s."userId"
     WHERE s.digest = ? AND s.role = ? AND s."expiresAt" > ?`)
-  const countAttempt = db.prepare(`
-    INSERT INTO limits (scope, attempts, "expiresAt") VALUES ($scope, 1, $end)
-    ON CONFLICT (scope) DO UPDATE SET
-      attempts = CASE WHEN limits."expiresAt" <= $now THEN 1 ELSE limits.attempts + 1 END,
-      "expiresAt" = CASE WHEN limits."expiresAt" <= $now THEN $end ELSE limits."expiresAt" END
-    WHERE limits."expiresAt" <= $now OR limits.attempts < $maximum`)
+  const firstAttempt = db.prepare(`INSERT INTO limits (scope, attempts, "expiresAt")
+    VALUES (?, 1, ?) ON CONFLICT (scope) DO NOTHING`)
+  const countAttempt = db.prepare(`UPDATE limits SET
+    attempts = CASE WHEN "expiresAt" <= $now THEN 1 ELSE attempts + 1 END,
+    "expiresAt" = CASE WHEN "expiresAt" <= $now THEN $end ELSE "expiresAt" END
+    WHERE scope = $scope AND ("expiresAt" <= $now OR attempts < $maximum)`)
   const clear = db.prepare('DELETE FROM limits WHERE scope = ?')
   const pruneSessions = db.prepare('DELETE FROM sessions WHERE "expiresAt" <= ?')
   const pruneLimits = db.prepare('DELETE FROM limits WHERE "expiresAt" <= ?')
 
   async function limit(scope, maximum, minutes) {
     const now = Date.now()
-    if (!(await countAttempt.run({ scope, maximum, now, end: now + minutes * 60_000 })).changes) {
+    const end = now + minutes * 60_000
+    if ((await firstAttempt.run(scope, end)).changes) return
+    if (!(await countAttempt.run({ scope, maximum, now, end })).changes) {
       throw new RequestError(429, 'Too many attempts. Please wait a few minutes and try again.')
     }
   }
