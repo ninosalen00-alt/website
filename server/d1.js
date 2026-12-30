@@ -9,6 +9,27 @@ export function openD1({ account, database, token, request = fetch }) {
   const endpoint = 'https://api.cloudflare.com/client/v4/accounts/' +
     encodeURIComponent(account || '') + '/d1/database/' + encodeURIComponent(database || '') + '/query'
 
+  async function send(sql, params) {
+    const response = await request(endpoint, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql, params }),
+      signal: AbortSignal.timeout(15000),
+    })
+    const body = await response.json().catch(() => null)
+    return { response, body }
+  }
+
+  let nextProbe = 0
+  async function probe(sql) {
+    try {
+      const { response, body } = await send(sql, [])
+      return response.ok && body?.success && body.result?.[0]?.success !== false ? 'OK' : 'failed'
+    } catch {
+      return 'unreachable'
+    }
+  }
+
   function prepare(statement) {
     const names = []
     const sql = statement.replace(/\b(users|sessions|limits|bookings)\b/g, 'riz_$1')
@@ -20,13 +41,7 @@ export function openD1({ account, database, token, request = fetch }) {
     async function query(...values) {
       const params = (names.length ? names.map(name => values[0][name]) : values)
         .map(value => value instanceof Uint8Array ? Buffer.from(value).toString('base64') : value)
-      const response = await request(endpoint, {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sql, params }),
-        signal: AbortSignal.timeout(15000),
-      })
-      const body = await response.json().catch(() => null)
+      const { response, body } = await send(sql, params)
       const result = body?.result?.[0]
       if (response.ok && body?.success && result && result.success !== false &&
           Array.isArray(result.results) && result.meta) return result
@@ -40,7 +55,16 @@ export function openD1({ account, database, token, request = fetch }) {
       else if (/no such table|no such column|has no column/i.test(message)) reason = 'missing table or column'
       else if (response.status === 429) reason = 'rate limit'
       // Log only diagnostic metadata. D1 error text may contain query values.
-      console.error('RIZ_D1', { status: response.status, code, reason, ray: response.headers.get('cf-ray') })
+      const stage = sql.trim().split(/\s+/)[0] + ' ' + sql.match(/\briz_\w+/)?.[0]
+      let read, write
+      if (Date.now() >= nextProbe) {
+        nextProbe = Date.now() + 60000
+        ;[read, write] = await Promise.all([
+          probe('SELECT 1 AS ok'),
+          probe('UPDATE riz_limits SET attempts = attempts WHERE 1=0'),
+        ])
+      }
+      console.error('RIZ_D1', { stage, read, write, status: response.status, code, reason, ray: response.headers.get('cf-ray') })
       throw new RequestError(503, 'D1 query failed. Check the RIZ_D1 entry in Vercel runtime logs.')
     }
 
