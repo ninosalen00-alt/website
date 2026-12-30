@@ -315,3 +315,9 @@
     padding-block: 9px;
   }
 }
+.contract { overflow-wrap:anywhere; }
+.contract h3 { margin:1em 0 .3em; }
+.contract p { margin:.55em 0; }
+.contract-sign { display:flex; gap:8%; margin-top:3em; break-inside:avoid; }
+.contract-sign span { flex:1; border-top:1px solid; padding-top:.5em; }
+.rz-receipt:has(.contract) .rz-receipt-tools button:last-child { width:auto; padding-inline:14px; }

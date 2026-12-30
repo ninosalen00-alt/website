@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS riz_bookings (
   eventType TEXT NOT NULL,
   eventDate TEXT NOT NULL,
   eventTime TEXT NOT NULL,
+  boothStart TEXT,
   venue TEXT NOT NULL,
   phone TEXT NOT NULL,
   notes TEXT NOT NULL,

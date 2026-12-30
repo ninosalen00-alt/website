@@ -59,6 +59,8 @@ export function openDatabase(path) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS byClient ON bookings(userId, id DESC);
   `)
+  if (!db.prepare("PRAGMA table_info(bookings)").all().some(column => column.name === "boothStart"))
+    db.exec('ALTER TABLE bookings ADD COLUMN "boothStart" TEXT')
   return db
 }
 
@@ -84,9 +86,9 @@ export function bookingStore(db) {
   const one = db.prepare(select + ' WHERE b.reference = ?')
   const save = db.prepare(`
     INSERT INTO bookings ("userId", reference, "createdAt", service, "packageId", option,
-      "eventType", "eventDate", "eventTime", venue, phone, notes)
+      "eventType", "eventDate", "eventTime", "boothStart", venue, phone, notes)
     VALUES ($userId, $reference, $createdAt, $service, $packageId, $option,
-      $eventType, $eventDate, $eventTime, $venue, $phone, $notes)
+      $eventType, $eventDate, $eventTime, $boothStart, $venue, $phone, $notes)
     ON CONFLICT (reference) DO NOTHING
   `)
   const change = db.prepare(`UPDATE bookings

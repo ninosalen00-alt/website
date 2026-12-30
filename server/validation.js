@@ -73,11 +73,14 @@ export function bookingInput(body) {
     'eventType',
     'eventDate',
     'eventTime',
+    'boothStart',
     'venue',
     'phone',
     'notes',
   ])
   const { service, packageId = null, option = null, eventType, eventDate, eventTime } = body
+  const boothStart = body.boothStart || null
+  requireValid(boothStart === null || (service !== 'Digital Printing' && typeof boothStart === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(boothStart)), 'Choose a valid booth start time.')
   requireValid(services.includes(service), 'Choose a service.')
   if (service === 'Digital Printing') {
     requireValid(packageId === null && option === null, 'Printing alone has no booth package.')
@@ -109,6 +112,7 @@ export function bookingInput(body) {
     eventType,
     eventDate,
     eventTime,
+    boothStart,
     venue: text(body.venue, 'Venue or address', 200),
     phone: phoneNumber(body.phone),
     notes: text(body.notes, 'Notes', 1000, true),

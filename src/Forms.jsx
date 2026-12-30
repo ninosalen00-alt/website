@@ -278,6 +278,9 @@ export function BookingForm({ user, refresh }) {
                 <input name="eventTime" type="time" required />
               </label>
             </div>
+            {!printing && <label>Booth start time (optional if still arranging)
+              <input name="boothStart" type="time" />
+            </label>}
             <label>
               Venue / address
               <input name="venue" maxLength={200} required />

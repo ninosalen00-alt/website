@@ -1,4 +1,5 @@
 # Deploy Riz Digital Printing on Vercel
+For existing D1 databases run docs/d1-agreement-update.sql once before deploying the rental agreement update. Fresh installations use the updated docs/d1-schema.sql.
 For sintra photo uploads, follow [the R2 setup steps](docs/SINTRA.md).
 
 Use the whole extracted folder. The project root is the directory containing `package.json`, `vercel.json` and the `api` folder. Deploying only the `dist` folder would omit the account and booking server.

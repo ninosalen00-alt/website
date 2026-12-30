@@ -19,6 +19,7 @@ import { BookingPhotos } from './Photos.jsx'
 import { includesSintra } from '../shared/catalog.js'
 import { api } from './api.js'
 import { BookButton, Prices } from './ui.jsx'
+import Agreement from './Agreement.jsx'
 import Receipt from './Receipt.jsx'
 
 export function useBookings(admin, refresh, transport) {
@@ -259,6 +260,7 @@ function Review({ booking: b, reload }) {
 }
 
 export function BookingCard({ booking: b, admin = false, reload }) {
+  const [agreement, setAgreement] = useState(false)
   const [receipt, setReceipt] = useState(false)
   return (
     <article className="booking-card panel glass" id={b.reference}>
@@ -308,6 +310,7 @@ export function BookingCard({ booking: b, admin = false, reload }) {
           </div>
         )}
         <div className="actions">
+          {b.packageId && <button className="button small" onClick={() => setAgreement(true)}>Rental agreement</button>}
           <button className="button small" onClick={() => setReceipt(true)}>
             <FileText />
             Receipt
@@ -332,6 +335,7 @@ export function BookingCard({ booking: b, admin = false, reload }) {
           />
         </div>
       )}
+      {agreement && <Agreement booking={b} close={() => setAgreement(false)} />}
       {receipt && <Receipt booking={b} onClose={() => setReceipt(false)} />}
     </article>
   )

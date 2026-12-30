@@ -266,6 +266,7 @@ async function book(page) {
   assert.ok(await field(page, 'eventDate').evaluate((e) => e.validity.rangeUnderflow))
   await field(page, 'eventDate').fill(today())
   await field(page, 'eventTime').fill('15:30')
+  await field(page,'boothStart').fill('16:45')
   await field(page, 'venue').fill(venue)
   await field(page, 'notes').fill('Test instructions')
   assert.equal(await field(page, 'phone').inputValue(), '09000000000')
@@ -328,6 +329,12 @@ function inspectPdf(buffer, ref) {
 }
 
 async function receipt(page, ref) {
+  await button(page,'Rental agreement').click()
+  await page.locator('.contract').waitFor()
+  await checkWidth(page,'Agreement')
+  const agreement = execFileSync('pdftotext',['-','-'],{input:await page.pdf({format:'A4'}),encoding:'utf8'})
+  for (const term of [ref,'16:45','₱18,248','50% down payment','Rizza Palmero','PNB']) assert.ok(agreement.includes(term),term)
+  await button(page,'Close agreement').click()
   await button(page, /receipt/i).click()
   await page.locator('.rz-receipt[open]').waitFor()
   await checkWidth(page, 'Receipt')
@@ -409,6 +416,9 @@ async function review(admin, client, ref) {
   )
   const summary = await admin.evaluate(() => navigator.clipboard.readText())
   for (const item of [note, 'Confirmed', '₱18,248', priceNote]) assert.ok(summary.includes(item))
+  await button(admin,'Rental agreement').click()
+  await admin.locator('.contract').getByText(/₱18,248/).first().waitFor()
+  await button(admin,'Close agreement').click()
   await button(admin, /receipt/i).click()
   await admin.locator('.rz-receipt').getByText('₱18,248').waitFor()
   await button(admin, 'Close receipt').click()

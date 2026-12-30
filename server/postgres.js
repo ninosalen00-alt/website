@@ -29,6 +29,7 @@ const schema = `
     "locationFee" INTEGER NOT NULL DEFAULT 0 CHECK ("locationFee" BETWEEN 0 AND 1000000),
     "adminNote" TEXT NOT NULL DEFAULT '', unread INTEGER NOT NULL DEFAULT 1 CHECK (unread IN (0,1))
   );
+  ALTER TABLE riz.bookings ADD COLUMN IF NOT EXISTS "boothStart" TEXT;
   CREATE INDEX IF NOT EXISTS by_client ON riz.bookings ("userId", id DESC);
 `
 
